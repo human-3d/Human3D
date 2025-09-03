@@ -41,11 +41,14 @@ def get_model(checkpoint_path=None):
     with initialize(config_path="conf"):
         cfg = compose(config_name="config_base_instance_segmentation.yaml")
 
+        
     cfg.general.checkpoint = checkpoint_path
     cfg.general.experiment_name = "Human3D_eval"
     cfg.general.project_name = "human3d"
     cfg.general.num_targets = 3
     cfg.data.num_labels = 2
+    cfg.model.num_classes = 2
+    cfg.model.num_queries = 1
     cfg.trainer.check_val_every_n_epoch = 1
     cfg.general.topk_per_image = -1
     cfg.model.non_parametric_queries = False
@@ -169,4 +172,6 @@ if __name__ == "__main__":
         outputs = model(data, raw_coordinates=features)
 
     labels = map_output_to_pointcloud(mesh, outputs, inverse_map, confidence_threshold=0.5)
+    if len(np.unique(labels)) == 1:
+        print("probably something went wrong. Detected no labels.")
     save_colorized_mesh(mesh, labels, "data/pcl_labelled_trimesh.ply")
